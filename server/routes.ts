@@ -7,7 +7,8 @@ import {
   insertPatientSchema, 
   insertMedicalCaseSchema, 
   insertChatMessageSchema,
-  insertMedicalAnalysisSchema 
+  insertMedicalAnalysisSchema,
+  updateMedicalCaseSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -19,7 +20,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const patient = await storage.createPatient(validatedData);
       res.json(patient);
     } catch (error) {
-      res.status(400).json({ message: "فشل في إنشاء ملف المريض", error });
+      res.status(400).json({ message: "فشل في إنشاء ملف المريض" });
     }
   });
 
@@ -31,7 +32,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       res.json(patient);
     } catch (error) {
-      res.status(500).json({ message: "خطأ في استرجاع بيانات المريض", error });
+      res.status(500).json({ message: "خطأ في استرجاع بيانات المريض" });
     }
   });
 
@@ -43,7 +44,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       res.json(patient);
     } catch (error) {
-      res.status(500).json({ message: "خطأ في البحث عن المريض", error });
+      res.status(500).json({ message: "خطأ في البحث عن المريض" });
     }
   });
 
@@ -54,7 +55,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const medicalCase = await storage.createMedicalCase(validatedData);
       res.json(medicalCase);
     } catch (error) {
-      res.status(400).json({ message: "فشل في إنشاء الحالة الطبية", error });
+      res.status(400).json({ message: "فشل في إنشاء الحالة الطبية" });
     }
   });
 
@@ -66,7 +67,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       res.json(medicalCase);
     } catch (error) {
-      res.status(500).json({ message: "خطأ في استرجاع الحالة الطبية", error });
+      res.status(500).json({ message: "خطأ في استرجاع الحالة الطبية" });
     }
   });
 
@@ -75,7 +76,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const cases = await storage.getMedicalCasesByNurse(req.params.nurseId);
       res.json(cases);
     } catch (error) {
-      res.status(500).json({ message: "خطأ في استرجاع حالات الممرض", error });
+      res.status(500).json({ message: "خطأ في استرجاع حالات الممرض" });
     }
   });
 
@@ -84,17 +85,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const cases = await storage.getActiveMedicalCases();
       res.json(cases);
     } catch (error) {
-      res.status(500).json({ message: "خطأ في استرجاع الحالات النشطة", error });
+      res.status(500).json({ message: "خطأ في استرجاع الحالات النشطة" });
     }
   });
 
   app.patch("/api/medical-cases/:id", async (req, res) => {
     try {
-      const updates = req.body;
-      const medicalCase = await storage.updateMedicalCase(req.params.id, updates);
+      const validatedUpdates = updateMedicalCaseSchema.parse(req.body);
+      const medicalCase = await storage.updateMedicalCase(req.params.id, validatedUpdates);
       res.json(medicalCase);
     } catch (error) {
-      res.status(400).json({ message: "فشل في تحديث الحالة الطبية", error });
+      res.status(400).json({ message: "فشل في تحديث الحالة الطبية" });
     }
   });
 
@@ -104,7 +105,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const messages = await storage.getChatMessages(req.params.caseId);
       res.json(messages);
     } catch (error) {
-      res.status(500).json({ message: "خطأ في استرجاع الرسائل", error });
+      res.status(500).json({ message: "خطأ في استرجاع الرسائل" });
     }
   });
 
@@ -182,7 +183,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.json({ message });
       }
     } catch (error) {
-      res.status(400).json({ message: "فشل في إرسال الرسالة", error });
+      res.status(400).json({ message: "فشل في إرسال الرسالة" });
     }
   });
 
@@ -192,7 +193,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const analysis = await storage.getMedicalAnalysis(req.params.caseId);
       res.json(analysis);
     } catch (error) {
-      res.status(500).json({ message: "خطأ في استرجاع التحليل الطبي", error });
+      res.status(500).json({ message: "خطأ في استرجاع التحليل الطبي" });
     }
   });
 
@@ -202,7 +203,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const analysis = await storage.createMedicalAnalysis(validatedData);
       res.json(analysis);
     } catch (error) {
-      res.status(400).json({ message: "فشل في حفظ التحليل الطبي", error });
+      res.status(400).json({ message: "فشل في حفظ التحليل الطبي" });
     }
   });
 
@@ -228,7 +229,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const report = await generateMedicalReport(caseData);
       res.json({ report });
     } catch (error) {
-      res.status(500).json({ message: "فشل في إنشاء التقرير الطبي", error });
+      res.status(500).json({ message: "فشل في إنشاء التقرير الطبي" });
     }
   });
 

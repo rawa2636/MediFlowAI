@@ -101,6 +101,9 @@ export const insertMedicalAnalysisSchema = createInsertSchema(medicalAnalysis).p
   confidence: true,
 });
 
+// Update schemas (partial)
+export const updateMedicalCaseSchema = insertMedicalCaseSchema.partial();
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
