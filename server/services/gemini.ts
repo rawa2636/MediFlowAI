@@ -125,44 +125,45 @@ export async function generateMedicalDialogue(
 export async function generateMedicalReport(caseData: any): Promise<string> {
   try {
     const prompt = `
-أنت طبيب خبير ومتخصص. المطلوب منك إعداد تقرير طبي شامل ومفصل باللغة العربية فقط بناءً على البيانات التالية:
+You are an expert medical doctor and specialist. Please prepare a comprehensive and detailed medical report in English only based on the following data:
 
-معلومات المريض:
-- الاسم: ${caseData.patient?.fullName || 'غير محدد'}
-- العمر: ${caseData.patient?.age || 'غير محدد'} سنة
-- الجنس: ${caseData.patient?.gender === 'male' ? 'ذكر' : caseData.patient?.gender === 'female' ? 'أنثى' : 'غير محدد'}
-- رقم الهوية: ${caseData.patient?.nationalId || 'غير محدد'}
+Patient Information:
+- Name: ${caseData.patient?.fullName || 'Not specified'}
+- Age: ${caseData.patient?.age || 'Not specified'} years
+- Gender: ${caseData.patient?.gender === 'male' ? 'Male' : caseData.patient?.gender === 'female' ? 'Female' : 'Not specified'}
+- National ID: ${caseData.patient?.nationalId || 'Not specified'}
 
-بيانات الحالة الطبية:
-- رقم الحالة: ${caseData.case?.id || 'غير محدد'}
-- الشكوى الرئيسية: ${caseData.case?.chiefComplaint || 'غير محددة'}
-- مستوى الأولوية: ${caseData.case?.priority === 'high' ? 'عالي' : caseData.case?.priority === 'medium' ? 'متوسط' : caseData.case?.priority === 'low' ? 'منخفض' : 'متوسط'}
-- مرحلة التقييم الحالية: ${caseData.case?.currentStep || 'غير محددة'}
+Medical Case Data:
+- Case ID: ${caseData.case?.id || 'Not specified'}
+- Chief Complaint: ${caseData.case?.chiefComplaint || 'Not specified'}
+- Priority Level: ${caseData.case?.priority === 'high' ? 'High' : caseData.case?.priority === 'medium' ? 'Medium' : caseData.case?.priority === 'low' ? 'Low' : 'Medium'}
+- Current Assessment Stage: ${caseData.case?.currentStep || 'Not specified'}
 
-سجل المحادثة الطبية:
-${caseData.messages?.map((msg: any) => `${msg.sender === 'patient' ? 'المريض' : msg.sender === 'ai' ? 'المساعد الطبي' : 'الممرض'}: ${msg.message}`).join('\n') || 'لا توجد محادثات مسجلة'}
+Medical Conversation Log:
+${caseData.messages?.map((msg: any) => `${msg.sender === 'patient' ? 'Patient' : msg.sender === 'ai' ? 'AI Assistant' : 'Nurse'}: ${msg.message}`).join('\n') || 'No recorded conversations'}
 
-التحليل الطبي المرفق:
-${caseData.analysis?.length > 0 ? JSON.stringify(caseData.analysis, null, 2) : 'لا يوجد تحليل متاح'}
+Attached Medical Analysis:
+${caseData.analysis?.length > 0 ? JSON.stringify(caseData.analysis, null, 2) : 'No analysis available'}
 
-الرجاء إعداد تقرير طبي مفصل باللغة العربية يتضمن الأقسام التالية:
+Please prepare a detailed medical report in English that includes the following sections:
 
-1. المعلومات الأساسية للمريض
-2. الشكوى الرئيسية (Chief Complaint)
-3. تاريخ المرض الحالي (History of Present Illness) 
-4. التقييم الإكلينيكي الأولي
-5. التشخيص المبدئي والتشخيص التفريقي
-6. التوصيات والخطة العلاجية
-7. مستوى الخطورة والإجراءات المطلوبة
-8. ملاحظات طبية إضافية
+1. Patient Demographics and Basic Information
+2. Chief Complaint
+3. History of Present Illness (HPI)
+4. Initial Clinical Assessment
+5. Provisional Diagnosis and Differential Diagnosis
+6. Treatment Recommendations and Management Plan
+7. Risk Level and Required Actions
+8. Additional Medical Notes and Observations
 
-يجب أن يكون التقرير:
-- مكتوباً بالعربية الفصحى بالكامل
-- مهنياً ومفصلاً طبياً
-- يحتوي على تحليل شامل للحالة
-- يتضمن توصيات واضحة ومحددة
+The report should be:
+- Written entirely in professional English
+- Medically comprehensive and detailed
+- Include thorough case analysis
+- Contain clear and specific recommendations
+- Follow standard medical documentation format
 
-تاريخ التقرير: ${new Date().toLocaleDateString('ar-SA', { 
+Report Date: ${new Date().toLocaleDateString('en-US', { 
   year: 'numeric', 
   month: 'long', 
   day: 'numeric',
