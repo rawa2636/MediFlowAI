@@ -72,6 +72,12 @@ export const insertPatientSchema = createInsertSchema(patients).pick({
   gender: true,
   phoneNumber: true,
   address: true,
+}).extend({
+  gender: z.enum(['male', 'female', 'ذكر', 'أنثى']).transform(val => {
+    if (val === 'ذكر') return 'male';
+    if (val === 'أنثى') return 'female';
+    return val;
+  })
 });
 
 export const insertMedicalCaseSchema = createInsertSchema(medicalCases).pick({

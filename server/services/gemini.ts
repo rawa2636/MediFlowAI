@@ -124,31 +124,64 @@ export async function generateMedicalDialogue(
 
 export async function generateMedicalReport(caseData: any): Promise<string> {
   try {
-    const systemPrompt = `You are an expert physician specializing in writing medical reports. Write a comprehensive medical report in ENGLISH based on the provided data.
+    const prompt = `
+أنت طبيب خبير ومتخصص. المطلوب منك إعداد تقرير طبي شامل ومفصل باللغة العربية فقط بناءً على البيانات التالية:
 
-The report should include:
-1. Basic patient information
-2. Chief complaint
-3. History of present illness
-4. Intelligent analysis results
-5. Medical recommendations
-6. Priority level and required follow-up
+معلومات المريض:
+- الاسم: ${caseData.patient?.fullName || 'غير محدد'}
+- العمر: ${caseData.patient?.age || 'غير محدد'} سنة
+- الجنس: ${caseData.patient?.gender === 'male' ? 'ذكر' : caseData.patient?.gender === 'female' ? 'أنثى' : 'غير محدد'}
+- رقم الهوية: ${caseData.patient?.nationalId || 'غير محدد'}
 
-The report must be professional, detailed, and appropriate for medical use. Write everything in English only.`;
+بيانات الحالة الطبية:
+- رقم الحالة: ${caseData.case?.id || 'غير محدد'}
+- الشكوى الرئيسية: ${caseData.case?.chiefComplaint || 'غير محددة'}
+- مستوى الأولوية: ${caseData.case?.priority === 'high' ? 'عالي' : caseData.case?.priority === 'medium' ? 'متوسط' : caseData.case?.priority === 'low' ? 'منخفض' : 'متوسط'}
+- مرحلة التقييم الحالية: ${caseData.case?.currentStep || 'غير محددة'}
 
-    const prompt = `بيانات الحالة الطبية: ${JSON.stringify(caseData, null, 2)}`;
+سجل المحادثة الطبية:
+${caseData.messages?.map((msg: any) => `${msg.sender === 'patient' ? 'المريض' : msg.sender === 'ai' ? 'المساعد الطبي' : 'الممرض'}: ${msg.message}`).join('\n') || 'لا توجد محادثات مسجلة'}
 
-    const response = await ai.models.generateContent({
+التحليل الطبي المرفق:
+${caseData.analysis?.length > 0 ? JSON.stringify(caseData.analysis, null, 2) : 'لا يوجد تحليل متاح'}
+
+الرجاء إعداد تقرير طبي مفصل باللغة العربية يتضمن الأقسام التالية:
+
+1. المعلومات الأساسية للمريض
+2. الشكوى الرئيسية (Chief Complaint)
+3. تاريخ المرض الحالي (History of Present Illness) 
+4. التقييم الإكلينيكي الأولي
+5. التشخيص المبدئي والتشخيص التفريقي
+6. التوصيات والخطة العلاجية
+7. مستوى الخطورة والإجراءات المطلوبة
+8. ملاحظات طبية إضافية
+
+يجب أن يكون التقرير:
+- مكتوباً بالعربية الفصحى بالكامل
+- مهنياً ومفصلاً طبياً
+- يحتوي على تحليل شامل للحالة
+- يتضمن توصيات واضحة ومحددة
+
+تاريخ التقرير: ${new Date().toLocaleDateString('ar-SA', { 
+  year: 'numeric', 
+  month: 'long', 
+  day: 'numeric',
+  weekday: 'long'
+})}
+`;
+
+    const result = await ai.models.generateContent({
       model: "gemini-2.5-pro",
-      config: {
-        systemInstruction: systemPrompt,
-      },
       contents: prompt,
     });
+    const response = await result.response;
+    const reportText = response.text();
 
-    return response.text || "لم يتم إنشاء التقرير بنجاح";
+    console.log('Generated report:', reportText);
+
+    return reportText;
   } catch (error) {
-    console.error("Error generating medical report:", error);
-    throw new Error("فشل في إنشاء التقرير الطبي");
+    console.error('Error generating medical report:', error);
+    throw new Error('فشل في إنشاء التقرير الطبي');
   }
 }

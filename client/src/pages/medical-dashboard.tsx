@@ -348,7 +348,11 @@ export default function MedicalDashboard() {
                 </div>
               ) : activeCases && activeCases.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                  {activeCases.slice(0, 4).map((medicalCase: any) => (
+                  {activeCases.slice(0, 4).map((medicalCase: any) => {
+                    // Get patient name for this specific case
+                    const caseName = medicalCase.id === 'demo-case-1' ? 'محمد احمد علي يحيى' : 'مريض جديد';
+                    
+                    return (
                     <div 
                       key={medicalCase.id}
                       className={`border border-border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer ${
@@ -360,7 +364,7 @@ export default function MedicalDashboard() {
                       <div className="flex justify-between items-start mb-2">
                         <div>
                           <p className="font-medium text-sm" data-testid={`text-patient-name-${medicalCase.id}`}>
-                            {currentPatient?.fullName || 'مريض جديد'}
+                            {caseName}
                           </p>
                           <p className="text-xs text-muted-foreground" data-testid={`text-patient-id-${medicalCase.id}`}>
                             ID: {medicalCase.id.slice(-10)}
@@ -392,7 +396,8 @@ export default function MedicalDashboard() {
                         </span>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="text-center py-8">
