@@ -33,6 +33,7 @@ export default function MedicalDashboard() {
   const [currentPatient, setCurrentPatient] = useState<any>(null);
   const [currentCase, setCurrentCase] = useState<any>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isAllCasesDialogOpen, setIsAllCasesDialogOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -333,7 +334,12 @@ export default function MedicalDashboard() {
             <div className="p-6 border-b border-border">
               <div className="flex justify-between items-center">
                 <h3 className="text-xl font-semibold text-primary">الحالات الأخيرة</h3>
-                <Button variant="link" size="sm" data-testid="button-view-all-cases">
+                <Button 
+                  variant="link" 
+                  size="sm" 
+                  onClick={() => setIsAllCasesDialogOpen(true)}
+                  data-testid="button-view-all-cases"
+                >
                   عرض الكل
                   <i className="fas fa-arrow-left mr-2"></i>
                 </Button>
@@ -409,6 +415,133 @@ export default function MedicalDashboard() {
             </CardContent>
           </Card>
         </div>
+
+        {/* All Cases Dialog */}
+        <Dialog open={isAllCasesDialogOpen} onOpenChange={setIsAllCasesDialogOpen}>
+          <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden" dir="rtl">
+            <DialogHeader>
+              <DialogTitle>جميع الحالات الطبية</DialogTitle>
+              <DialogDescription>
+                عرض شامل لجميع الحالات المسجلة في النظام
+              </DialogDescription>
+            </DialogHeader>
+            
+            <div className="overflow-y-auto max-h-[60vh]">
+              {casesLoading ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+                  <p className="text-muted-foreground mt-2">جاري التحميل...</p>
+                </div>
+              ) : activeCases && activeCases.length > 0 ? (
+                <div className="space-y-3">
+                  {activeCases.map((medicalCase: any) => {
+                    const caseName = medicalCase.id === 'demo-case-1' ? 'محمد احمد علي يحيى' : 'مريض جديد';
+                    
+                    return (
+                      <div 
+                        key={medicalCase.id}
+                        className={`border border-border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer ${
+                          currentCaseId === medicalCase.id ? 'ring-2 ring-primary bg-primary/5' : ''
+                        }`}
+                        onClick={() => {
+                          setCurrentCaseId(medicalCase.id);
+                          setIsAllCasesDialogOpen(false);
+                        }}
+                      >
+                        <div className="flex justify-between items-start mb-3">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <h4 className="font-semibold text-lg">{caseName}</h4>
+                              <Badge 
+                                variant={
+                                  medicalCase.status === 'completed' ? 'default' :
+                                  medicalCase.status === 'urgent' ? 'destructive' :
+                                  medicalCase.status === 'under_review' ? 'secondary' : 'outline'
+                                }
+                              >
+                                {medicalCase.status === 'completed' ? 'مكتملة' :
+                                 medicalCase.status === 'urgent' ? 'عاجل' :
+                                 medicalCase.status === 'under_review' ? 'قيد المراجعة' : 'جارية'}
+                              </Badge>
+                            </div>
+                            <p className="text-sm text-muted-foreground mb-1">
+                              رقم الحالة: {medicalCase.id.slice(-12)}
+                            </p>
+                            <p className="text-sm font-medium text-primary mb-2">
+                              الشكوى الرئيسية: {medicalCase.chiefComplaint || 'لم تحدد بعد'}
+                            </p>
+                          </div>
+                          <div className="text-left">
+                            <Badge 
+                              variant={
+                                medicalCase.priority === 'high' ? 'destructive' :
+                                medicalCase.priority === 'medium' ? 'secondary' : 'outline'
+                              }
+                            >
+                              {medicalCase.priority === 'high' ? 'عالي' :
+                               medicalCase.priority === 'medium' ? 'متوسط' : 'منخفض'}
+                            </Badge>
+                          </div>
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-4 text-sm">
+                          <div>
+                            <p className="text-muted-foreground">المرحلة الحالية:</p>
+                            <p className="font-medium">
+                              {medicalCase.currentStep === 'chief_complaint' ? 'الشكوى الرئيسية' :
+                               medicalCase.currentStep === 'hpi' ? 'تاريخ المرض الحالي' :
+                               medicalCase.currentStep === 'ros' ? 'مراجعة الأجهزة' :
+                               medicalCase.currentStep === 'pmh' ? 'التاريخ المرضي' :
+                               medicalCase.currentStep === 'family' ? 'التاريخ العائلي' :
+                               medicalCase.currentStep === 'social' ? 'التاريخ الاجتماعي' :
+                               medicalCase.currentStep === 'medications' ? 'الأدوية' :
+                               medicalCase.currentStep === 'allergies' ? 'الحساسية' : 'غير محدد'}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-muted-foreground">تاريخ الإنشاء:</p>
+                            <p className="font-medium">
+                              {new Date(medicalCase.createdAt).toLocaleDateString('ar-SA', {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </p>
+                          </div>
+                        </div>
+                        
+                        <div className="mt-3 pt-3 border-t border-border">
+                          <div className="flex justify-between items-center text-xs text-muted-foreground">
+                            <span>آخر تحديث: {new Date(medicalCase.updatedAt).toLocaleDateString('ar-SA')}</span>
+                            <span>
+                              المدة: {Math.round((Date.now() - new Date(medicalCase.createdAt).getTime()) / (1000 * 60))} دقيقة
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <i className="fas fa-clipboard-list text-4xl text-muted-foreground mb-4"></i>
+                  <p className="text-muted-foreground">لا توجد حالات مسجلة</p>
+                </div>
+              )}
+            </div>
+            
+            <div className="flex justify-end pt-4 border-t border-border">
+              <Button 
+                variant="outline" 
+                onClick={() => setIsAllCasesDialogOpen(false)}
+              >
+                إغلاق
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
