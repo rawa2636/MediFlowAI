@@ -237,17 +237,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Report generation error:', error);
       res.status(500).json({ message: "فشل في إنشاء التقرير الطبي" });
     }
-  });calCase,
-        patient,
-        messages,
-        analysis
-      };
-
-      const report = await generateMedicalReport(caseData);
-      res.json({ report });
-    } catch (error) {
-      res.status(500).json({ message: "فشل في إنشاء التقرير الطبي" });
-    }
   });
 
   const httpServer = createServer(app);
