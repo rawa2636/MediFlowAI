@@ -7,7 +7,7 @@ import MedicalAnalysis from "@/components/medical-analysis";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -67,7 +67,7 @@ export default function MedicalDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           patientId: patient.id,
-          nurseId: "demo-nurse-id", // Demo nurse ID
+          nurseId: "nurse-1", // Use a valid nurse ID
           status: "active",
           priority: "medium",
           currentStep: "chief_complaint",
@@ -163,6 +163,9 @@ export default function MedicalDashboard() {
                 <DialogContent className="max-w-md" dir="rtl">
                   <DialogHeader>
                     <DialogTitle>إضافة مريض جديد</DialogTitle>
+                    <DialogDescription>
+                      املأ البيانات التالية لإنشاء ملف مريض جديد
+                    </DialogDescription>
                   </DialogHeader>
                   <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
