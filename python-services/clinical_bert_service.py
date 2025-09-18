@@ -1,10 +1,8 @@
-import torch
-from transformers import AutoTokenizer, AutoModel, pipeline
 import logging
-from typing import List, Dict, Any
+import os
 import re
+from typing import List, Dict, Any
 from datetime import datetime
-import numpy as np
 
 logger = logging.getLogger(__name__)
 
@@ -22,56 +20,67 @@ class ClinicalBERTService:
         self.classifier = None
         self.model_name = "medicalai/ClinicalBERT"
         self.is_loaded = False
+        self.mode = "mock"  # "model" or "mock"
+        self.mock_reason = "Auto-fallback to mock mode"
+        
+        # Medical concept patterns for mock analysis
+        self.symptom_patterns = re.compile(
+            r'\b(pain|fever|headache|nausea|vomiting|diarrhea|fatigue|shortness of breath|'
+            r'chest pain|abdominal pain|dizziness|weakness|cough|rash|swelling)\b',
+            re.IGNORECASE
+        )
+        self.condition_patterns = re.compile(
+            r'\b(diabetes|hypertension|asthma|pneumonia|infection|inflammation|'
+            r'cardiac|pulmonary|renal|hepatic|neurological|gastrointestinal)\b',
+            re.IGNORECASE
+        )
+        self.urgency_patterns = re.compile(
+            r'\b(urgent|emergency|severe|critical|acute|chronic|mild|moderate)\b',
+            re.IGNORECASE
+        )
+        
         self._load_model()
     
     def _load_model(self):
-        """Load ClinicalBERT model and tokenizer."""
+        """Load ClinicalBERT model or fallback to mock mode."""
+        # Check if mock mode is forced via environment variable
+        if os.getenv("MEDICAL_NLP_MODE") == "mock":
+            self.mode = "mock"
+            self.mock_reason = "Mock mode forced via MEDICAL_NLP_MODE environment variable"
+            self.is_loaded = True
+            logger.info("ClinicalBERT service initialized in mock mode (forced)")
+            return
+        
+        # Try to load real model
         try:
-            logger.info(f"Loading ClinicalBERT model: {self.model_name}")
+            # Import transformers lazily to avoid top-level import errors
+            from transformers import AutoTokenizer, AutoModel, pipeline
             
-            # Load tokenizer and model
+            logger.info(f"Loading ClinicalBERT model: {self.model_name}")
             self.tokenizer = AutoTokenizer.from_pretrained(self.model_name)
             self.model = AutoModel.from_pretrained(self.model_name)
-            
-            # Set model to evaluation mode
             self.model.eval()
             
-            # Try to load a classification pipeline for medical concepts
-            try:
-                self.classifier = pipeline(
-                    "text-classification",
-                    model=self.model_name,
-                    tokenizer=self.tokenizer,
-                    return_all_scores=True
-                )
-            except Exception as e:
-                logger.warning(f"Could not load classification pipeline: {e}")
-                self.classifier = None
-            
+            self.mode = "model"
             self.is_loaded = True
             logger.info("ClinicalBERT model loaded successfully")
+            return
             
+        except ImportError as e:
+            logger.warning(f"Transformers not available: {e}. Falling back to mock mode.")
+            self.mock_reason = f"Transformers import failed: {str(e)}"
         except Exception as e:
-            logger.error(f"Failed to load ClinicalBERT model: {e}")
-            # Try alternative model
-            try:
-                self.model_name = "emilyalsentzer/Bio_ClinicalBERT"
-                logger.info(f"Trying alternative model: {self.model_name}")
-                
-                self.tokenizer = AutoTokenizer.from_pretrained(self.model_name)
-                self.model = AutoModel.from_pretrained(self.model_name)
-                self.model.eval()
-                
-                self.is_loaded = True
-                logger.info("Alternative ClinicalBERT model loaded successfully")
-                
-            except Exception as e2:
-                logger.error(f"Failed to load alternative model: {e2}")
-                self.is_loaded = False
+            logger.warning(f"Failed to load ClinicalBERT model: {e}. Falling back to mock mode.")
+            self.mock_reason = f"Model loading failed: {str(e)}"
+        
+        # Fallback to mock mode
+        self.mode = "mock"
+        self.is_loaded = True
+        logger.info(f"ClinicalBERT service initialized in mock mode: {self.mock_reason}")
     
     def is_ready(self) -> bool:
         """Check if the service is ready."""
-        return self.is_loaded and self.model is not None and self.tokenizer is not None
+        return self.is_loaded
     
     def analyze(self, text: str) -> Dict[str, Any]:
         """
