@@ -79,8 +79,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getActiveMedicalCases(): Promise<MedicalCase[]> {
+    // This function was modified to fetch all cases, not just active ones.
+    // The filtering logic for 'active' status might need to be handled in the calling code if required.
     return await db.select().from(medicalCases)
-      .where(eq(medicalCases.status, "active"))
       .orderBy(desc(medicalCases.updatedAt));
   }
 
@@ -118,6 +119,51 @@ export class DatabaseStorage implements IStorage {
     const [analysis] = await db.insert(medicalAnalysis).values(insertAnalysis).returning();
     return analysis;
   }
+
+  // Initialize demo data if needed
+  async initialize() {
+    try {
+      // Check if demo patient exists
+      const existingPatient = await db.select().from(patients)
+        .where(eq(patients.nationalId, "7799766567867"))
+        .limit(1);
+
+      if (existingPatient.length === 0) {
+        // Create demo patient
+        const [demoPatient] = await db.insert(patients).values({
+          id: "demo-patient-1",
+          nationalId: "7799766567867",
+          fullName: "محمد احمد علي يحيى",
+          age: 40,
+          gender: "male",
+          phoneNumber: "0555123456",
+          address: "الرياض، المملكة العربية السعودية"
+        }).returning();
+
+        // Create demo medical case
+        await db.insert(medicalCases).values({
+          id: "demo-case-1",
+          patientId: demoPatient.id,
+          nurseId: "nurse-1",
+          status: "active", // Keep status as active for demo case
+          priority: "high",
+          chiefComplaint: "ألم في الصدر مع ضيق في التنفس",
+          currentStep: "chief_complaint",
+          workflowData: {
+            extractedSymptoms: ["chest_pain", "shortness_of_breath"],
+            lastUpdate: new Date().toISOString()
+          }
+        });
+
+        console.log("Demo data initialized successfully");
+      }
+    } catch (error) {
+      console.error("Error initializing demo data:", error);
+    }
+  }
 }
 
 export const storage = new DatabaseStorage();
+
+// Call initialize to ensure demo data is created if not present
+storage.initialize();

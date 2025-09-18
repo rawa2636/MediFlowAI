@@ -12,6 +12,8 @@ import {
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Initialize storage with demo data
+  await storage.initialize();
   
   // Patient endpoints
   app.post("/api/patients", async (req, res) => {
