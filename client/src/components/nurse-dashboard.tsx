@@ -14,86 +14,86 @@ interface NurseDashboardProps {
 
 const WORKFLOW_GUIDANCE = {
   chief_complaint: {
-    title: "الشكوى الرئيسية",
-    description: "اسأل عن السبب الرئيسي لزيارة المستشفى",
+    title: "Chief Complaint",
+    description: "Ask about the main reason for the hospital visit",
     questions: [
-      "ما الذي أتى بك إلى المستشفى اليوم؟",
-      "ما هي شكواك الرئيسية؟",
-      "متى بدأت هذه الأعراض؟",
-      "هل هذه أول مرة تشعر بهذا؟"
+      "What brought you to the hospital today?",
+      "What is your main complaint?",
+      "When did these symptoms start?",
+      "Is this the first time you've experienced this?"
     ]
   },
   hpi: {
-    title: "تاريخ المرض الحالي (HPI)",
-    description: "اسأل عن تفاصيل الأعراض الحالية:",
+    title: "History of Present Illness (HPI)",
+    description: "Ask about details of the current symptoms:",
     questions: [
-      "متى بدأ الألم؟ (Onset)",
-      "كم يستمر؟ (Duration)",
-      "طبيعة الألم؟ (Character)",
-      "أين يقع؟ (Location)",
-      "هل ينتشر؟ (Radiation)",
-      "شدة الألم من 1-10؟ (Severity)",
-      "ما يزيد/يقلل الألم؟"
+      "When did the pain start? (Onset)",
+      "How long does it last? (Duration)",
+      "What is the nature of the pain? (Character)",
+      "Where is the pain located? (Location)",
+      "Does it radiate? (Radiation)",
+      "How severe is the pain on a scale of 1-10? (Severity)",
+      "What makes the pain better or worse?"
     ]
   },
   ros: {
-    title: "مراجعة الأجهزة (ROS)",
-    description: "اسأل عن أعراض الأجهزة المختلفة:",
+    title: "Review of Systems (ROS)",
+    description: "Ask about symptoms of different systems:",
     questions: [
-      "هل تشعر بأي أعراض في الجهاز التنفسي؟",
-      "هل لديك أعراض في الجهاز الهضمي؟",
-      "هل تشعر بصداع أو دوخة؟",
-      "هل لديك مشاكل في النوم؟"
+      "Do you have any respiratory symptoms?",
+      "Do you have any gastrointestinal symptoms?",
+      "Are you experiencing headaches or dizziness?",
+      "Do you have any sleep problems?"
     ]
   },
   pmh: {
-    title: "التاريخ المرضي السابق (PMH)",
-    description: "اسأل عن الأمراض والعمليات السابقة:",
+    title: "Past Medical History (PMH)",
+    description: "Ask about previous illnesses and surgeries:",
     questions: [
-      "هل لديك أمراض مزمنة؟",
-      "هل أجريت عمليات جراحية سابقة؟",
-      "هل دخلت المستشفى من قبل؟",
-      "هل لديك مشاكل في القلب أو السكري؟"
+      "Do you have any chronic illnesses?",
+      "Have you had any previous surgeries?",
+      "Have you been hospitalized before?",
+      "Do you have any heart or diabetes problems?"
     ]
   },
   family: {
-    title: "التاريخ العائلي",
-    description: "اسأل عن الأمراض الوراثية:",
+    title: "Family History",
+    description: "Ask about hereditary diseases:",
     questions: [
-      "هل لدى العائلة أمراض وراثية؟",
-      "هل يوجد أمراض قلب في العائلة؟",
-      "هل يوجد سكري أو ضغط في العائلة؟",
-      "هل توفي أحد من العائلة بسبب أمراض معينة؟"
+      "Does your family have any hereditary diseases?",
+      "Is there a history of heart disease in your family?",
+      "Is there a history of diabetes or hypertension in your family?",
+      "Did any family member pass away due to specific illnesses?"
     ]
   },
   social: {
-    title: "التاريخ الاجتماعي",
-    description: "اسأل عن نمط الحياة:",
+    title: "Social History",
+    description: "Ask about lifestyle:",
     questions: [
-      "هل تدخن؟",
-      "هل تشرب الكحول؟",
-      "ما طبيعة عملك؟",
-      "هل سافرت أخيراً؟"
+      "Do you smoke?",
+      "Do you consume alcohol?",
+      "What is your occupation?",
+      "Have you traveled recently?"
     ]
   },
   medications: {
-    title: "الأدوية",
-    description: "اسأل عن الأدوية الحالية:",
+    title: "Medications",
+    description: "Ask about current medications:",
     questions: [
-      "ما الأدوية التي تتناولها حالياً؟",
-      "ما الجرعات؟",
-      "منذ متى تتناول هذه الأدوية؟",
-      "هل تتناول أدوية بدون وصفة؟"
+      "What medications are you currently taking?",
+      "What are the dosages?",
+      "How long have you been taking these medications?",
+      "Do you take any over-the-counter medications?"
     ]
   },
   allergies: {
-    title: "الحساسية",
-    description: "اسأل عن أي حساسية:",
+    title: "Allergies",
+    description: "Ask about any allergies:",
     questions: [
-      "هل لديك حساسية من أي أدوية؟",
-      "هل لديك حساسية من الطعام؟",
-      "هل تعرضت لتفاعلات دوائية سابقة؟",
-      "هل لديك حساسية من مواد معينة؟"
+      "Are you allergic to any medications?",
+      "Do you have any food allergies?",
+      "Have you had any adverse drug reactions in the past?",
+      "Are you allergic to any specific substances?"
     ]
   }
 };
@@ -123,7 +123,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
       });
 
       if (!response.ok) {
-        throw new Error("فشل في إرسال السؤال");
+        throw new Error("Failed to send question");
       }
 
       return response.json();
@@ -131,13 +131,13 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/chat", caseId] });
       toast({
-        title: "تم إرسال السؤال",
-        description: "تم إضافة السؤال للمحادثة",
+        title: "Question Sent",
+        description: "The question has been added to the conversation",
       });
     },
     onError: (error: Error) => {
       toast({
-        title: "خطأ في الإرسال",
+        title: "Failed to send",
         description: error.message,
         variant: "destructive",
       });
@@ -151,25 +151,27 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
 
       const response = await fetch(`/api/reports/generate/${caseId}`, {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language: "en" }), // Specify language as English
       });
 
       if (!response.ok) {
-        throw new Error("فشل في إنشاء التقرير");
+        throw new Error("Failed to generate report");
       }
 
       return response.json();
     },
     onSuccess: (data) => {
       toast({
-        title: "تم إنشاء التقرير",
-        description: "تم إنشاء التقرير الطبي بنجاح",
+        title: "Report Generated",
+        description: "Medical report generated successfully",
       });
       setGeneratedReport(data.report);
       setShowReportModal(true);
     },
     onError: (error: Error) => {
       toast({
-        title: "خطأ في إنشاء التقرير",
+        title: "Failed to generate report",
         description: error.message,
         variant: "destructive",
       });
@@ -188,7 +190,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
       });
 
       if (!response.ok) {
-        throw new Error("فشل في تحديث الحالة");
+        throw new Error("Failed to update case");
       }
 
       return response.json();
@@ -196,13 +198,13 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/medical-cases", caseId] });
       toast({
-        title: "تم تحديث الحالة",
-        description: "تم تحديث حالة المريض بنجاح",
+        title: "Case Updated",
+        description: "Patient case status updated successfully",
       });
     },
     onError: (error: Error) => {
       toast({
-        title: "خطأ في التحديث",
+        title: "Failed to update",
         description: error.message,
         variant: "destructive",
       });
@@ -237,8 +239,8 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
           <CardContent className="p-6 text-center">
             <div className="py-8">
               <i className="fas fa-user-nurse text-4xl text-muted-foreground mb-4"></i>
-              <h3 className="text-lg font-semibold text-foreground mb-2">لا توجد حالة نشطة</h3>
-              <p className="text-muted-foreground">اختر حالة للبدء في المساعدة</p>
+              <h3 className="text-lg font-semibold text-foreground mb-2">No Active Case</h3>
+              <p className="text-muted-foreground">Select a case to start assisting</p>
             </div>
           </CardContent>
         </Card>
@@ -253,7 +255,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
         <CardHeader>
           <h3 className="font-semibold text-lg text-primary" data-testid="heading-nurse-assistant">
             <i className="fas fa-user-nurse ml-2"></i>
-            مساعد التمريض
+            Nurse Assistant
           </h3>
         </CardHeader>
 
@@ -262,7 +264,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
           <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
             <h4 className="font-semibold text-green-800 mb-2" data-testid="text-current-step">
               <i className="fas fa-lightbulb ml-1"></i>
-              الخطوة الحالية: {guidance?.title}
+              Current Step: {guidance?.title}
             </h4>
             <p className="text-sm text-green-700 mb-3" data-testid="text-step-description">
               {guidance?.description}
@@ -271,7 +273,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
 
           {/* Suggested Questions */}
           <div className="border border-border rounded-lg p-4">
-            <h4 className="font-semibold mb-3" data-testid="heading-suggested-questions">الأسئلة المقترحة:</h4>
+            <h4 className="font-semibold mb-3" data-testid="heading-suggested-questions">Suggested Questions:</h4>
             <div className="space-y-2">
               {guidance?.questions.slice(0, 4).map((question, index) => (
                 <Button
@@ -294,19 +296,19 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
       {/* Patient Summary */}
       <Card className="medical-card">
         <CardHeader>
-          <h3 className="font-semibold text-primary" data-testid="heading-patient-summary">ملخص الحالة</h3>
+          <h3 className="font-semibold text-primary" data-testid="heading-patient-summary">Patient Summary</h3>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
             <div>
               <p className="text-sm font-medium text-muted-foreground">Chief Complaint</p>
               <p className="text-sm" data-testid="text-chief-complaint">
-                {currentCase?.chiefComplaint || 'لم تحدد بعد'}
+                {currentCase?.chiefComplaint || 'Not specified yet'}
               </p>
             </div>
 
             <div>
-              <p className="text-sm font-medium text-muted-foreground">الأعراض المرتبطة</p>
+              <p className="text-sm font-medium text-muted-foreground">Associated Symptoms</p>
               <div className="flex flex-wrap gap-1 mt-1">
                 {currentCase?.workflowData?.extractedSymptoms?.length > 0 ? (
                   currentCase.workflowData.extractedSymptoms.map((symptom: string, index: number) => (
@@ -315,13 +317,13 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
                     </Badge>
                   ))
                 ) : (
-                  <span className="text-sm text-muted-foreground">لا توجد أعراض مسجلة</span>
+                  <span className="text-sm text-muted-foreground">No symptoms recorded</span>
                 )}
               </div>
             </div>
 
             <div>
-              <p className="text-sm font-medium text-muted-foreground">مستوى الأولوية</p>
+              <p className="text-sm font-medium text-muted-foreground">Priority Level</p>
               <div className="flex items-center mt-1">
                 <div className={`w-3 h-3 rounded-full ml-2 ${
                   currentCase?.priority === 'urgent' ? 'bg-red-500' :
@@ -333,9 +335,9 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
                   currentCase?.priority === 'high' ? 'text-orange-700' :
                   currentCase?.priority === 'medium' ? 'text-yellow-700' : 'text-green-700'
                 }`} data-testid="text-priority-level">
-                  {currentCase?.priority === 'urgent' ? 'عاجل' :
-                   currentCase?.priority === 'high' ? 'عالية' :
-                   currentCase?.priority === 'medium' ? 'متوسطة' : 'منخفضة'}
+                  {currentCase?.priority === 'urgent' ? 'Urgent' :
+                   currentCase?.priority === 'high' ? 'High' :
+                   currentCase?.priority === 'medium' ? 'Medium' : 'Low'}
                 </span>
               </div>
             </div>
@@ -346,7 +348,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
       {/* Quick Actions */}
       <Card className="medical-card">
         <CardHeader>
-          <h3 className="font-semibold text-primary" data-testid="heading-quick-actions">إجراءات سريعة</h3>
+          <h3 className="font-semibold text-primary" data-testid="heading-quick-actions">Quick Actions</h3>
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
@@ -357,7 +359,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
               data-testid="button-save-session"
             >
               <i className="fas fa-save ml-2"></i>
-              {updateCaseStatusMutation.isPending ? 'جاري الحفظ...' : 'حفظ الجلسة'}
+              {updateCaseStatusMutation.isPending ? 'Saving...' : 'Save Session'}
             </Button>
 
             <Button
@@ -368,7 +370,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
               data-testid="button-generate-report"
             >
               <i className="fas fa-file-medical ml-2"></i>
-              {generateReportMutation.isPending ? 'جاري الإنشاء...' : 'إنشاء تقرير'}
+              {generateReportMutation.isPending ? 'Generating...' : 'Generate Report'}
             </Button>
 
             <Button
@@ -379,7 +381,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
               data-testid="button-mark-urgent"
             >
               <i className="fas fa-exclamation-triangle ml-2"></i>
-              {currentCase?.priority === 'urgent' ? 'مصنفة كعاجلة' : 'تصنيف عاجل'}
+              {currentCase?.priority === 'urgent' ? 'Marked Urgent' : 'Mark Urgent'}
             </Button>
 
             <Button
@@ -388,7 +390,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
               data-testid="button-transfer-specialist"
             >
               <i className="fas fa-user-md ml-2"></i>
-              تحويل لأخصائي
+              Transfer to Specialist
             </Button>
           </div>
         </CardContent>
@@ -396,15 +398,15 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
 
       {/* Report Modal */}
       <Dialog open={showReportModal} onOpenChange={setShowReportModal}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto" dir="rtl">
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto" dir="ltr">
           <DialogHeader>
-            <DialogTitle>التقرير الطبي المفصل</DialogTitle>
+            <DialogTitle>Detailed Medical Report</DialogTitle>
             <DialogDescription>
-              التقرير الطبي الشامل للحالة
+              Comprehensive medical report for the case
             </DialogDescription>
           </DialogHeader>
 
-          <div className="bg-white border rounded-lg p-6 text-right" style={{ direction: 'rtl' }}>
+          <div className="bg-white border rounded-lg p-6 text-left">
             <div className="whitespace-pre-wrap font-mono text-sm leading-relaxed">
               {generatedReport}
             </div>
@@ -416,20 +418,20 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
               onClick={() => {
                 navigator.clipboard.writeText(generatedReport);
                 toast({
-                  title: "تم النسخ",
-                  description: "تم نسخ التقرير إلى الحافظة",
+                  title: "Copied",
+                  description: "Report copied to clipboard",
                 });
               }}
             >
               <i className="fas fa-copy ml-2"></i>
-              نسخ التقرير
+              Copy Report
             </Button>
             <Button onClick={() => setShowReportModal(false)}>
-              إغلاق
+              Close
             </Button>
           </div>
         </DialogContent>
       </Dialog>
-    </Card>
+    </div>
   );
 }

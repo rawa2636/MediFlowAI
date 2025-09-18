@@ -124,17 +124,17 @@ export async function generateMedicalDialogue(
 
 export async function generateMedicalReport(caseData: any): Promise<string> {
   try {
-    const systemPrompt = `أنت طبيب خبير مختص في كتابة التقارير الطبية. اكتب تقريراً طبياً شاملاً باللغة العربية بناءً على البيانات المقدمة.
+    const systemPrompt = `You are an expert physician specializing in writing medical reports. Write a comprehensive medical report in ENGLISH based on the provided data.
 
-يجب أن يشمل التقرير:
-1. معلومات المريض الأساسية
-2. الشكوى الرئيسية
-3. تاريخ المرض الحالي
-4. نتائج التحليل الذكي
-5. التوصيات الطبية
-6. مستوى الأولوية والمتابعة المطلوبة
+The report should include:
+1. Basic patient information
+2. Chief complaint
+3. History of present illness
+4. Intelligent analysis results
+5. Medical recommendations
+6. Priority level and required follow-up
 
-التقرير يجب أن يكون مهنياً ومفصلاً ومناسباً للاستخدام الطبي.`;
+The report must be professional, detailed, and appropriate for medical use. Write everything in English only.`;
 
     const prompt = `بيانات الحالة الطبية: ${JSON.stringify(caseData, null, 2)}`;
 
