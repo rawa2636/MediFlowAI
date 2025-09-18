@@ -175,8 +175,8 @@ Report Date: ${new Date().toLocaleDateString('en-US', {
       model: "gemini-2.5-pro",
       contents: prompt,
     });
-    const response = await result.response;
-    const reportText = response.text();
+    
+    const reportText = result.text;
 
     console.log('Generated report:', reportText);
 
