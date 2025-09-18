@@ -3,6 +3,8 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
+import { useState } from "react";
 
 interface NurseDashboardProps {
   currentCase: any;
@@ -26,7 +28,7 @@ const WORKFLOW_GUIDANCE = {
     description: "اسأل عن تفاصيل الأعراض الحالية:",
     questions: [
       "متى بدأ الألم؟ (Onset)",
-      "كم يستمر؟ (Duration)", 
+      "كم يستمر؟ (Duration)",
       "طبيعة الألم؟ (Character)",
       "أين يقع؟ (Location)",
       "هل ينتشر؟ (Radiation)",
@@ -100,11 +102,15 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  const [newMessage, setNewMessage] = useState("");
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [generatedReport, setGeneratedReport] = useState("");
+
   // Send suggested question mutation
   const sendQuestionMutation = useMutation({
     mutationFn: async (question: string) => {
       if (!caseId) throw new Error("No active case");
-      
+
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -142,7 +148,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
   const generateReportMutation = useMutation({
     mutationFn: async () => {
       if (!caseId) throw new Error("No active case");
-      
+
       const response = await fetch(`/api/reports/generate/${caseId}`, {
         method: "POST",
       });
@@ -158,8 +164,8 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
         title: "تم إنشاء التقرير",
         description: "تم إنشاء التقرير الطبي بنجاح",
       });
-      // Here you could open a modal or download the report
-      console.log("Generated report:", data.report);
+      setGeneratedReport(data.report);
+      setShowReportModal(true);
     },
     onError: (error: Error) => {
       toast({
@@ -174,7 +180,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
   const updateCaseStatusMutation = useMutation({
     mutationFn: async (updates: any) => {
       if (!caseId) throw new Error("No active case");
-      
+
       const response = await fetch(`/api/medical-cases/${caseId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -215,7 +221,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
   };
 
   const handleSaveSession = () => {
-    updateCaseStatusMutation.mutate({ 
+    updateCaseStatusMutation.mutate({
       status: 'under_review',
       workflowData: {
         ...currentCase?.workflowData,
@@ -250,7 +256,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
             مساعد التمريض
           </h3>
         </CardHeader>
-        
+
         <CardContent>
           {/* Current Step Guidance */}
           <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
@@ -262,7 +268,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
               {guidance?.description}
             </p>
           </div>
-          
+
           {/* Suggested Questions */}
           <div className="border border-border rounded-lg p-4">
             <h4 className="font-semibold mb-3" data-testid="heading-suggested-questions">الأسئلة المقترحة:</h4>
@@ -284,7 +290,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
           </div>
         </CardContent>
       </Card>
-      
+
       {/* Patient Summary */}
       <Card className="medical-card">
         <CardHeader>
@@ -298,7 +304,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
                 {currentCase?.chiefComplaint || 'لم تحدد بعد'}
               </p>
             </div>
-            
+
             <div>
               <p className="text-sm font-medium text-muted-foreground">الأعراض المرتبطة</p>
               <div className="flex flex-wrap gap-1 mt-1">
@@ -313,7 +319,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
                 )}
               </div>
             </div>
-            
+
             <div>
               <p className="text-sm font-medium text-muted-foreground">مستوى الأولوية</p>
               <div className="flex items-center mt-1">
@@ -336,7 +342,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
           </div>
         </CardContent>
       </Card>
-      
+
       {/* Quick Actions */}
       <Card className="medical-card">
         <CardHeader>
@@ -344,7 +350,7 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
-            <Button 
+            <Button
               className="w-full"
               onClick={handleSaveSession}
               disabled={updateCaseStatusMutation.isPending}
@@ -353,8 +359,8 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
               <i className="fas fa-save ml-2"></i>
               {updateCaseStatusMutation.isPending ? 'جاري الحفظ...' : 'حفظ الجلسة'}
             </Button>
-            
-            <Button 
+
+            <Button
               variant="secondary"
               className="w-full"
               onClick={() => generateReportMutation.mutate()}
@@ -364,8 +370,8 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
               <i className="fas fa-file-medical ml-2"></i>
               {generateReportMutation.isPending ? 'جاري الإنشاء...' : 'إنشاء تقرير'}
             </Button>
-            
-            <Button 
+
+            <Button
               variant="destructive"
               className="w-full"
               onClick={handleMarkUrgent}
@@ -375,8 +381,8 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
               <i className="fas fa-exclamation-triangle ml-2"></i>
               {currentCase?.priority === 'urgent' ? 'مصنفة كعاجلة' : 'تصنيف عاجل'}
             </Button>
-            
-            <Button 
+
+            <Button
               variant="outline"
               className="w-full"
               data-testid="button-transfer-specialist"
@@ -387,6 +393,43 @@ export default function NurseDashboard({ currentCase, patient, caseId }: NurseDa
           </div>
         </CardContent>
       </Card>
-    </div>
+
+      {/* Report Modal */}
+      <Dialog open={showReportModal} onOpenChange={setShowReportModal}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto" dir="rtl">
+          <DialogHeader>
+            <DialogTitle>التقرير الطبي المفصل</DialogTitle>
+            <DialogDescription>
+              التقرير الطبي الشامل للحالة
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="bg-white border rounded-lg p-6 text-right" style={{ direction: 'rtl' }}>
+            <div className="whitespace-pre-wrap font-mono text-sm leading-relaxed">
+              {generatedReport}
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 mt-4">
+            <Button
+              variant="outline"
+              onClick={() => {
+                navigator.clipboard.writeText(generatedReport);
+                toast({
+                  title: "تم النسخ",
+                  description: "تم نسخ التقرير إلى الحافظة",
+                });
+              }}
+            >
+              <i className="fas fa-copy ml-2"></i>
+              نسخ التقرير
+            </Button>
+            <Button onClick={() => setShowReportModal(false)}>
+              إغلاق
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </Card>
   );
 }

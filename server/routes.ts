@@ -221,6 +221,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const caseData = {
         case: medicalCase,
+        patient: patient,
+        messages: messages,
+        analysis: analysis,
+        timestamp: new Date().toISOString()
+      };
+
+      const report = await generateMedicalReport(caseData);
+      res.json({ 
+        success: true, 
+        report: report,
+        caseId: req.params.caseId 
+      });
+    } catch (error) {
+      console.error('Report generation error:', error);
+      res.status(500).json({ message: "فشل في إنشاء التقرير الطبي" });
+    }
+  });calCase,
         patient,
         messages,
         analysis
